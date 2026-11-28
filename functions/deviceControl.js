@@ -27,23 +27,19 @@ const updateDevice = async ({
 
   switch (command) {
     case 'action.devices.commands.OnOff': {
-      // Turning the device on always forces quiet mode off on the physical
-      // stove (see ecoSetQuietMode below), so the persisted state must
-      // reflect that. Otherwise Firebase keeps quiet=true while the device
-      // reports quiet=false, and the app shows stale quiet state until a
-      // manual refresh triggers a live-status re-sync.
-      const nextQuiet = params.on === true ? false : currentState.quiet;
-
+      // Power transitions always force quiet mode off on the physical stove.
+      // Persist that reset too, so Firebase does not report stale quiet state.
       state = buildDeviceState({
         ...currentState,
         on: params.on,
-        quiet: nextQuiet,
+        quiet: false,
       });
 
       if (params.on === true) {
         await ecoStove.ecoSetQuietMode(deviceApiBaseAddress, false);
         await ecoStove.ecoTurnOn(deviceApiBaseAddress);
       } else {
+        await ecoStove.ecoSetQuietMode(deviceApiBaseAddress, false);
         await ecoStove.ecoTurnOff(deviceApiBaseAddress);
       }
       break;

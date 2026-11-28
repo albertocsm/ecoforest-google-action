@@ -246,6 +246,80 @@ const testUpdateDeviceHelpers = async () => {
   assert.strictEqual(queryResult.brightness, 20);
 };
 
+const testOnOffResetsQuietMode = async () => {
+  const runCommand = async (on) => {
+    const calls = [];
+    const writes = [];
+    const firebaseRef = {
+      child() {
+        return {
+          child() {
+            return {
+              once: async () => ({
+                exists: () => true,
+                val: () => ({state: {on: true, power: 4, quiet: true}}),
+              }),
+              set: async (value) => writes.push(value),
+            };
+          },
+        };
+      },
+    };
+    const ecoStove = {
+      ecoTurnOn: async (base) => calls.push(['on', base]),
+      ecoTurnOff: async (base) => calls.push(['off', base]),
+      ecoSetQuietMode: async (base, quiet) =>
+        calls.push(['quiet', base, quiet]),
+    };
+
+    const result = await updateDevice({
+      execution: {
+        command: 'action.devices.commands.OnOff',
+        params: {on},
+      },
+      usernameHash: 'user',
+      deviceId: 'fireplace',
+      deviceApiBaseAddress: 'https://device',
+      ecoStove,
+      firebaseRef,
+    });
+
+    return {calls, writes, result};
+  };
+
+  const off = await runCommand(false);
+  assert.deepStrictEqual(off.calls, [
+    ['quiet', 'https://device', false],
+    ['off', 'https://device'],
+  ]);
+  assert.deepStrictEqual(off.writes, [
+    {state: {on: false, power: 4, quiet: false}},
+  ]);
+  assert.deepStrictEqual(off.result, {
+    online: true,
+    on: false,
+    brightness: 0,
+    currentModeSettings: {power_mode: '4_power'},
+    currentToggleSettings: {silence_toggle: false},
+  });
+
+  const on = await runCommand(true);
+  assert.deepStrictEqual(on.calls, [
+    ['quiet', 'https://device', false],
+    ['on', 'https://device'],
+  ]);
+  assert.deepStrictEqual(on.writes, [
+    {state: {on: true, power: 4, quiet: false}},
+  ]);
+  assert.deepStrictEqual(on.result, {
+    online: true,
+    on: true,
+    brightness: 40,
+    currentModeSettings: {power_mode: '4_power'},
+    currentToggleSettings: {silence_toggle: false},
+  });
+};
+
 const testAuthHandlers = () => {
   const html = renderLoginPage({responseurl: 'abc', state: '123'});
   assert.ok(html.includes('responseurl'));
@@ -278,6 +352,7 @@ const run = async () => {
   testStateStoreCompatibility();
   await testUtils();
   await testUpdateDeviceHelpers();
+  await testOnOffResetsQuietMode();
   testAuthHandlers();
   testErrorMapping();
   console.log('All tests passed');
