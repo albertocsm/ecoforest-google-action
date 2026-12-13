@@ -23,11 +23,13 @@ latest test version.
 
 In the Google Home app:
 
-1. Choose **Set up device**, then **Works with Google Home**.
-2. Select **[test] MyEco**.
-3. Enter your Ecoforest host and port, 11-digit serial number, and the first
+1. Add new device by clicking on **+** icon, on the top right corner
+2. Choose **Link app or service**
+3. Choose **Works with Google**
+4. Select **[test] MyEco**.
+5. Enter your Ecoforest host and port, 11-digit serial number, and the first
    eight characters of the device password.
-4. Rename the device if you like, for example to `Fireplace` or `Lareira`.
+6. Rename the device if you like, for example to `Fireplace` or `Lareira`.
 
 ## Voice Commands
 
