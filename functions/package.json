@@ -25,5 +25,8 @@
     "eslint-config-google": "^0.14.0",
     "eslint-plugin-jsdoc": "~63.3.3",
     "globals": "^17.14.0"
+  },
+  "overrides": {
+    "websocket-driver": "0.8.3"
   }
 }
