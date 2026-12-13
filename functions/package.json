@@ -27,6 +27,9 @@
     "globals": "^17.14.0"
   },
   "overrides": {
-    "websocket-driver": "0.8.3"
+    "websocket-driver": "0.8.3",
+    "googleapis-common": {
+      "uuid": "11.1.1"
+    }
   }
 }
